@@ -33,7 +33,7 @@ samplesheet <- apply(samplesheet, 2, as.character)
 
 ## Find salmon files 
 files <- file.path(quantDir, samplesheet[, "sn"], "quant.sf")
-names(files) <- samplesheet["sn"]
+names(files) <- samplesheet[, "sn"]
 
 
 ### RUN ===================================
