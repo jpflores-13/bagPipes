@@ -80,7 +80,7 @@ rule align:
 		rg = lambda wildcards: f"@RG\\tID:{wildcards.sampleName}\\tSM:{wildcards.sampleName}\\tPL:ILLUMINA\\tLB:{wildcards.sampleName}_lib\\tPU:{wildcards.sampleName}_unit"
 	resources:
 		mem_mb_per_cpu = "10G",
-                cpus_per_task= 8
+		cpus_per_task= 8
 	shell:
 		"""
 		module load bwa/{params.bwaVersion};
@@ -129,7 +129,7 @@ rule peaks:
 	shell:
 		"""
 		module load macs/{params.version};
-		macs2 callpeak -t {input.bam} -f BAM -q 0.01 -g hs --nomodel --shift 100 --extsize 200 --keep-dup all -B --SPMR --outdir {params.dir} -n {wildcards.sampleName}
+		macs2 callpeak -t {input.bam} -f BAM -q 0.01 -g hs --nomodel --shift -100 --extsize 200 --keep-dup all -B --SPMR --outdir {params.dir} -n {wildcards.sampleName}
 		"""
 
 rule multiqc:
@@ -180,8 +180,8 @@ rule countMatrix:
 		module load bedtools/{params.version}
 		cat {input.peaks} | awk '{{ OFS="\t"}};{{ print $1, $2, $3, $4 }}' | sort -k1,1 -k2,2n | bedtools merge > {output.tmp};
 		grep -ve "-1" {output.tmp} > {output.peakMerge}; 
-		printf "chr\tstart\tstop\t" > {output.peakCounts};
-		for f in {input.bams}; do NAME=$(basename $f _nodups_filtered_sorted.bam); printf '%s\t' "$NAME" >> {output.peakCounts}; done;
+		printf "chr\tstart\tstop" > {output.peakCounts};
+		for f in {input.bams}; do NAME=$(basename $f _nodups_filtered_sorted.bam); printf '\t%s' "$NAME" >> {output.peakCounts}; done;
 		printf "\n" >> {output.peakCounts};
 		bedtools multicov -bams {input.bams} -bed {output.peakMerge} >> {output.peakCounts}
 		"""

@@ -13,7 +13,8 @@ samples = pd.read_csv(config["samplesheet"], sep='\t')
 samples = samples.astype(str)
 
 ## Decide between paired-end or single-end sequencing workflow
-if config['paired'] == 'True':
+## YAML reads `paired: True` as a boolean, so accept booleans as well as the text 'True'
+if str(config['paired']).strip().lower() == 'true':
 
 	## Concatenate the sequencing directory to Read1 and Read2 for full paths
 	samples['Read1'] = samples[['Sequencing_Directory', 'Read1']].apply(lambda row: os.path.join(*row), axis=1)
